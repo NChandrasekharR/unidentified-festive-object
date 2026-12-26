@@ -40,7 +40,7 @@ h2{font-size:clamp(38px,6vw,72px);line-height:1.02;text-wrap:balance}
 <body>
 
 <style>
-#hero{position:relative;height:100svh;min-height:600px;max-height:1100px;overflow:hidden;cursor:crosshair;isolation:isolate}
+#hero{position:relative;height:100svh;min-height:600px;max-height:1100px;overflow:hidden;cursor:pointer;isolation:isolate}#hero.on{cursor:crosshair}
 #hero picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 100%;z-index:-2}
 #sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #hero .c{position:absolute;left:max(20px,(100% - 1240px)/2);top:47%;transform:translateY(-54%);max-width:560px;pointer-events:none}
@@ -62,7 +62,7 @@ h2{font-size:clamp(38px,6vw,72px);line-height:1.02;text-wrap:balance}
     <p>Santa has no passport, no flight plan and nine reindeer that run on beans. NORAD has missiles.</p>
     <div class="go"><a class="b r big" href="/play/">Play now</a><button class="b big tr">Watch the trailer</button></div>
   </div>
-  <small class="ol" id="hint">Move to fly. Click for beans.</small>
+  <small class="ol" id="hint">Click to take the reins</small>
 </header>
 
 <style>
@@ -203,7 +203,7 @@ function reset(){T.length=0;const p=idle(0);for(let i=0;i<10;i++)T.push({x:p.x-i
 const pop=(x,y,s,c='#fff')=>F.push({x,y,s,c,t:0});
 function toot(){if(cool>0)return;cool=.7;gas=.55}
 function step(d){
-  t+=d;cool-=d;gas-=d;aimT-=d;const h=T[0],to=aim&&aimT>0?aim:idle(t),dx=to.x-h.x,dy=to.y-h.y,D=Math.hypot(dx,dy),base=k*17,sp=Math.min(base*(gas>0?2.1:1.25),D*2.6+base*.62);
+  t+=d;cool-=d;gas-=d;aimT-=d;const h=T[0],R=k*5.6,to=aim&&aimT>0?{x:aim.x+Math.cos(t*2.3)*R,y:aim.y+Math.sin(t*2.3)*R}:idle(t),dx=to.x-h.x,dy=to.y-h.y,D=Math.hypot(dx,dy),base=k*17,sp=Math.min(base*(gas>0?2.1:1.25),D*2.6+base*.62);
   h.a+=Math.max(-1,Math.min(1,wrap(Math.atan2(dy,dx)-h.a)*2.4))*d*(3.4+sp/base);h.x+=Math.cos(h.a)*sp*d;h.y+=Math.sin(h.a)*sp*d;
   for(let i=1;i<T.length;i++){const a=T[i-1],b=T[i],x=a.x-b.x,y=a.y-b.y,l=Math.hypot(x,y)||1,L=b.L*k;b.x=a.x-x/l*L;b.y=a.y-y/l*L;b.a=Math.atan2(y,x)}
   const s=T[9];
@@ -230,12 +230,14 @@ function draw(){
 function loop(n){raf=0;if(!live)return;let d=Math.min(.05,(n-last)/1000||.016);last=n;step(d/2);step(d/2);draw();raf=requestAnimationFrame(loop)}
 const wake=()=>{if(live&&!raf&&!still){last=performance.now();raf=requestAnimationFrame(loop)}};
 function boot(){size();reset();for(let i=0;i<200;i++)step(.016);draw();if(still){hint.textContent='Free, in your browser';return}new IntersectionObserver(e=>{live=e[0].isIntersecting;wake()}).observe(hero)}
-img.onload=boot;if(touch)hint.textContent='Tap the sky for beans.';
+img.onload=boot;if(touch)hint.textContent='Tap the sky to take the reins';
 let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!T.length)return;const w=W,h=H;size();for(const n of T){n.x*=W/w;n.y*=H/h}draw()},80)});
 const at=e=>{const r=hero.getBoundingClientRect();aim={x:e.clientX-r.left,y:e.clientY-r.top}};
-hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;at(e);aimT=6});
+// It flies its own loop until the first click. After that it follows the pointer, and drifts back to the loop when the pointer leaves.
+let mine=false;
+hero.addEventListener('pointermove',e=>{if(!mine||e.pointerType==='touch')return;at(e);aimT=6});
 hero.addEventListener('pointerleave',()=>{aimT=0});
-hero.addEventListener('pointerdown',e=>{if(e.target.closest('a,button'))return;at(e);aimT=e.pointerType==='touch'?2.2:6;toot()});
+hero.addEventListener('pointerdown',e=>{if(still||e.target.closest('a,button'))return;const first=!mine,tap=e.pointerType==='touch';at(e);aimT=tap?2.2:6;if(first){mine=true;hero.classList.add('on');hint.textContent=tap?'Tap to steer. Each tap costs beans':'Move to fly. Click for beans';pop(T[0].x,T[0].y-k*3,'All yours','#ffc53d')}else toot()});
 }
 </script>
 </body>
