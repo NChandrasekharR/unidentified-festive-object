@@ -153,6 +153,10 @@ button.q{background:var(--snow)}button.r{background:var(--red);color:#fff}
 <div class="scr" id="film"><video id="vid" playsinline controls preload="none"></video><button id="fx" class="r">Close</button></div>
 <div id="cookie" role="dialog" aria-label="Cookie consent"><h3 id="kh"></h3><p id="kp"></p><div class="bt"><button class="yes" id="ky">Accept all</button><button class="no" id="kn">reject all</button><span class="mg" id="km"></span></div></div>
 <div id="iris"></div><div id="load">Harnessing the reindeer…</div>
+<script>
+// If the game cannot start, say so instead of loading forever.
+addEventListener('error', e => { const d = document.documentElement, l = document.getElementById('load'); if (d.dataset.ready || !l) return; const gl = /webgl/i.test(e.message || ''); l.style.cssText += ';align-content:center;gap:.7em;text-align:center;padding:1em;pointer-events:auto;user-select:text'; l.innerHTML = (gl ? 'The reindeer need 3D graphics, and this browser has them switched off.' : 'A reindeer did not turn up. Reload to try again.') + '<a style="color:#ffc53d;font-size:.7em" href="trailer.mp4">Watch the trailer instead</a>'; }, true);
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
